@@ -1,3 +1,3 @@
 # Brandon's Tech Journal
 ## Course Journal
-* [[SYS-255]]
+* [[Lab 1 - Virtual Firewall and Windows 10 Configuration]]
