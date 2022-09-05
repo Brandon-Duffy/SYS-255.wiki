@@ -1,0 +1,1 @@
+**Summary** Completed configuration of a work center with Windows 10 through a VM
