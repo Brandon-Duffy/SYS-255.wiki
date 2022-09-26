@@ -4,3 +4,5 @@
 * [[Lab 2 - ADDS]]
 * [[Lab 3 - Linux]]
 * [[Lab 4 - DHCP]]
+* [[File Permissions]]
+* [[Securing SSH]]
