@@ -6,3 +6,4 @@
 * [[Lab 4 - DHCP]]
 * [[File Permissions]]
 * [[Securing SSH]]
+* [[ADDS Lab]]
