@@ -117,3 +117,91 @@ Gateway - 10.0.5.2 (make sure fw01 is running)
 DNS - 10.0.5.2
 
 If prompted to have PC discoverable, hit yes. Make sure time zone is correct. Reboot wks01 VM. 
+![image](https://user-images.githubusercontent.com/97912287/193676319-5e917463-faa1-42c6-8034-6e6d41cd9798.png)
+
+Now check networking with powershell, check if hostname has been set and we have internet by pinging google. 
+
+*Adding ADDS role**
+
+Open Server Manager
+
+On Manage tab, hit "Add roles and features", and check the box for "Active Directory Domain Services". Add features for ADDS
+Once done, choose restart destination server option and select yes on the confirmation dialog. 
+
+Once this is complete, we will configure the server to be the primary domain controller for our domain, which is brandon.local Select the link to Promote this server to a domain controller. 
+Create a new forest under Deployment Configuration, set it as brandon.local
+DSRM password - 12qw12qw!@QW!@QW
+
+Reboot
+
+When logging back in, login as the domain admin. 
+
+We will see that our ad01 server network config has changed with the DNS as 127.0.0.1 and DNS quiries not handled locally are sent to fw01 wich will then forward it to its DNS server. 
+
+**Adding a DNS record**
+
+Open DNS manager from Server Manager/DNS/AD01
+
+Open forward lookup zone, and add new host "A or AAAA"
+
+Host will be - fw01-brandon
+Fully qualified domain name - fw01-brandon.brandon.local
+IP - 10.0.5.2
+checkmark on PTR record. 
+
+Create a reverse lookup zone:
+Right click on Reverse Lookup Zones and add New Zone. 
+The IP will be 10.0.5.0/24 - network ID will be 10.0.5
+
+Create a new PTR record from the A record of fw01-brandon and ad01-brandon by unchecking, applying checking the update PTR record box, and reapplying fw01 properties. 
+
+With this done,  reverse dns entry for fw01 and ad01 should now be in the 5.0.10 reverse lookuip zone. 
+![image](https://user-images.githubusercontent.com/97912287/193678838-4d4bd0ae-de9a-4ab2-beef-4bf939b1734d.png)
+
+
+**Create Named Domain Users on ad01**
+
+On ad01 on Server Manager, AD DS, go to "Active Directory USers and Computers"
+
+Right click on users folder and add new user. Name is brandon.duffy-adm. Logon name as brandon.duffy-adm, user logon name as BRANDON\ and setting the next tab as brandon.duffy-adm and then uncheck user must change password at next login. 
+
+Add this user to the Domain Admins Group. Right click on the user and click  "Add to group" and in the box Type Domain Admins
+
+Then create a non privileged account but skip the addition to domain admins and name it brandon.duffy without the -adm
+
+**Preparing wks01 to join brandon.local**
+
+In wks01 DNS under IPv4 properties again set it to 10.0.5.5 which is ad01s address. 
+
+Open Powershell and verify these commands show correct info:
+hostname
+whoami
+ping fw01-brandon
+nslookup 10.0.5.2
+nslookup fw01-brandon.brandon.local
+ping fw01-brandon.brandon.local
+
+Ping the domain itself with "ping brandon.local"
+
+**Join wsk01 to new domain**
+
+Control panel - system and security - system then properties. This is if we have not changed the hostname from the random assigned name, name is wks01-brandon
+
+If all went well, we will be prompted for an admin password, use the one we just created on AD01. 
+Restart wks01. 
+
+Verify that wks01-brandon is added to domain, make sure those 2 new users show up, then login to the system using the new regular domain user account, not the admin account. Sign into your domain and not the local workstation. User: brandon.duffy@brandon
+
+Ensure it is working by opening a powershell prompt on WKS01, and input these commands:
+nslookup 10.0.5.2
+nslookup fw01-brandon
+nslookup brandon.local
+whoami
+hostname
+
+
+***
+
+
+
+
