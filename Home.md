@@ -9,3 +9,4 @@
 * [[ADDS Lab]]
 * [[Assessment Notes]]
 * [[Server Core and Remote Admin Tools]]
+* [[DHCP is Down - Configure DHCP Server]]
